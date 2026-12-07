@@ -1,7 +1,7 @@
 {
     "name": "wasm_example",
     "version": "1.0.0",
-    "description": "WASM Bindings for Plonk/Groth16 Verification on the BN254 Curve",
+    "description": "Wasm verification example for SP1 compressed proofs and BN254 compatibility modes",
     "main": "main.js",
     "scripts": {
         "test": "node main.js"

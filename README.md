@@ -22,7 +22,9 @@ The `sp1-verifier` crate supports verifying proofs from either of the last two s
 
 ### TL;DR
 
-Use the [Just](https://github.com/casey/just) recipes in the `justfile`. Given a fresh clone of this repository, the `init` recipe performs all tasks needed to setup and run the example.
+Use the [Just](https://github.com/casey/just) recipes in the `justfile`. Run `just init` to generate and verify the compressed SP1 STARK proof. This default path does not generate or verify a BN254 Groth16 or Plonk wrapper. Run `just init-all` to also exercise the two compatibility modes.
+
+The compressed proof is verified off-chain in this demo. It is not interchangeable with a Groth16 or Plonk proof sent to an on-chain verifier, and using it here does not establish a post-quantum security level for SP1.
 
 To manually perform these tasks, follow the instructions below.
 
@@ -66,11 +68,13 @@ To verify proofs in Wasm, run the following commands from the `example/wasm_exam
 ```bash
 # Install Node.js dependencies.
 pnpm install
-# Run the Node.js test program.
+# Verify the compressed proof (default).
 pnpm run test
+# Verify all three formats after generating all three fixtures.
+pnpm run test --all
 ```
 
-This runs [`main.js`](example/wasm_example/main.js), which first reads the proof data from the artifacts in `example/json` into a Wasm-friendly format. Then, for each proof, it calls the appropriate verification function via the generated Wasm bindings. Finally, it prints verification durations and (if they are easily available) the public values.
+This runs [`main.js`](example/wasm_example/main.js), which first reads the proof data from the artifacts in `example/json` into a Wasm-friendly format. Then it calls the selected verification functions via the generated Wasm bindings. A missing fixture, a proof-mode mismatch, or a failed verification exits with a nonzero status. Finally, it prints verification durations and (if they are easily available) the public values.
 
 ### UniFFI bindings
 
