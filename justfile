@@ -32,5 +32,11 @@ install-deps:
 test-wasm:
     cd example/wasm_example && pnpm run test
 
-# Build and test end-to-end. Useful when setting up for the first time.
-init: build-wasm-dev gen-proofs-fresh install-deps test-wasm
+# Build and verify only the compressed STARK example.
+init: build-wasm-dev (gen-proof-fresh "compressed") install-deps test-wasm
+
+# Explicitly exercise the Groth16 and Plonk compatibility examples as well.
+init-all: build-wasm-dev gen-proofs-fresh install-deps test-wasm-all
+
+test-wasm-all:
+    cd example/wasm_example && pnpm run test --all

@@ -14,35 +14,28 @@ import assert from 'node:assert'
 export const fromHexString = (hexString) =>
     Uint8Array.from(hexString.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
 
-const files = fs.readdirSync("../json");
+const args = process.argv.slice(2);
+const verifiers = {
+    compressed: wasm.verify_compressed,
+    groth16: wasm.verify_groth16,
+    plonk: wasm.verify_plonk,
+};
 
-// Iterate through each file in the data directory
-for (const file of files) {
+if (args.length > 0 && (args.length !== 1 || args[0] !== '--all')) {
+    throw new Error('Usage: node main.js [--all]');
+}
+
+const modes = args.length === 0 ? ['compressed'] : ['compressed', 'groth16', 'plonk'];
+
+for (const zkpType of modes) {
+    const file = `fibonacci_${zkpType}_proof.json`;
     try {
-        // Determine the ZKP type based on the filename
-        const zkpFuns = new Map([
-            ['groth16', wasm.verify_groth16],
-            ['plonk', wasm.verify_plonk],
-            ['compressed', wasm.verify_compressed],
-        ]);
-
-        const fileLower = file.toLowerCase();
-        const zkpType = zkpFuns.keys().find(ty => fileLower.includes(ty));
-        if (zkpType == null) {
-            console.log(`skipping file ${file}`);
-            continue;
-        }
-        // Select the appropriate verification function and verification key based on ZKP type
-        const verifyFunction = zkpFuns.get(zkpType);
-
-        if (verifyFunction == null) {
-            console.log(`skipping verification: ${zkpType} is unimplemented`);
-            continue;
-        }
+        const verifyFunction = verifiers[zkpType];
 
         // Read and parse the JSON content of the file
         const fileContent = fs.readFileSync(path.join("../json", file), 'utf8');
         const proof_json = JSON.parse(fileContent);
+        assert.equal(proof_json.mode, zkpType, "Unexpected proof mode");
 
         const proof = fromHexString(proof_json.proof);
         const public_inputs = fromHexString(proof_json.public_inputs);
@@ -71,5 +64,6 @@ for (const file of files) {
         console.log(`Proof in ${file} is valid.`);
     } catch (error) {
         console.error(`Error processing ${file}: ${error.message}`);
+        process.exitCode = 1;
     }
 }
